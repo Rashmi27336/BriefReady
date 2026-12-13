@@ -32,6 +32,10 @@ from .services.comparison import compare_analyses
 from .services.message_generator import generate_client_message
 
 
+# --------------------------------------------------
+# APPLICATION LIFESPAN
+# --------------------------------------------------
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
 
@@ -39,6 +43,10 @@ async def lifespan(_: FastAPI):
 
     yield
 
+
+# --------------------------------------------------
+# FASTAPI APPLICATION
+# --------------------------------------------------
 
 app = FastAPI(
     title="BriefReady API",
@@ -51,14 +59,24 @@ app = FastAPI(
 )
 
 
+# --------------------------------------------------
+# CORS CONFIGURATION
+# --------------------------------------------------
+
 allowed_origins = [
-    item.strip()
-    for item in os.getenv(
-        "FRONTEND_ORIGIN",
-        "http://localhost:5173"
-    ).split(",")
-    if item.strip()
+    "https://rashmi27336.github.io",
+    "http://localhost:5173",
 ]
+
+extra_origins = os.getenv("FRONTEND_ORIGIN", "")
+
+allowed_origins.extend(
+    item.strip()
+    for item in extra_origins.split(",")
+    if item.strip()
+)
+
+allowed_origins = list(set(allowed_origins))
 
 
 app.add_middleware(
@@ -70,11 +88,15 @@ app.add_middleware(
         "POST",
         "PUT",
         "DELETE",
-        "OPTIONS"
+        "OPTIONS",
     ],
-    allow_headers=["Content-Type"],
+    allow_headers=["*"],
 )
 
+
+# --------------------------------------------------
+# HOME ROUTE
+# --------------------------------------------------
 
 @app.get("/")
 def home():
@@ -82,9 +104,13 @@ def home():
     return {
         "message": "Welcome to BriefReady 2.0",
         "status": "running",
-        "version": "2.0.0"
+        "version": "2.0.0",
     }
 
+
+# --------------------------------------------------
+# HEALTH CHECK
+# --------------------------------------------------
 
 @app.get("/api/health")
 def health():
@@ -106,6 +132,10 @@ def health():
         ),
     }
 
+
+# --------------------------------------------------
+# AI PROJECT ANALYSIS
+# --------------------------------------------------
 
 @app.post("/api/analyze")
 def analyze(payload: AnalyzeRequest):
@@ -133,9 +163,13 @@ def analyze(payload: AnalyzeRequest):
 
         raise HTTPException(
             status_code=502,
-            detail=f"Analysis failed: {str(exc)[:350]}"
+            detail=f"Analysis failed: {str(exc)[:350]}",
         ) from exc
 
+
+# --------------------------------------------------
+# PROJECT READINESS
+# --------------------------------------------------
 
 @app.post("/api/readiness")
 def readiness(payload: AnalyzeRequest):
@@ -149,6 +183,10 @@ def readiness(payload: AnalyzeRequest):
     )
 
 
+# --------------------------------------------------
+# RISK ANALYSIS
+# --------------------------------------------------
+
 @app.post("/api/risks")
 def risks(payload: AnalyzeRequest):
 
@@ -161,16 +199,24 @@ def risks(payload: AnalyzeRequest):
     )
 
 
+# --------------------------------------------------
+# SCOPE COMPARISON
+# --------------------------------------------------
+
 @app.post("/api/scope/compare")
 def scope_compare(payload: ComparisonRequest):
 
     result = detect_scope_changes(
         payload.original_request,
-        payload.updated_request
+        payload.updated_request,
     )
 
     return result
 
+
+# --------------------------------------------------
+# ANALYSIS COMPARISON
+# --------------------------------------------------
 
 @app.post("/api/analysis/compare")
 def analysis_compare(
@@ -179,9 +225,13 @@ def analysis_compare(
 
     return compare_analyses(
         payload.old_analysis.model_dump(),
-        payload.new_analysis.model_dump()
+        payload.new_analysis.model_dump(),
     )
 
+
+# --------------------------------------------------
+# CLIENT MESSAGE GENERATOR
+# --------------------------------------------------
 
 @app.post("/api/client-message")
 def client_message(
@@ -196,9 +246,13 @@ def client_message(
 
     return {
         "message": message,
-        "tone": payload.tone
+        "tone": payload.tone,
     }
 
+
+# --------------------------------------------------
+# PROJECT MANAGEMENT
+# --------------------------------------------------
 
 @app.get("/api/projects")
 def projects_list():
@@ -214,7 +268,7 @@ def projects_create(payload: ProjectSaveRequest):
     project = storage.save_project(
         payload.title,
         payload.original_request,
-        payload.analysis.model_dump()
+        payload.analysis.model_dump(),
     )
 
     return {
@@ -231,7 +285,7 @@ def projects_get(project_id: int):
 
         raise HTTPException(
             status_code=404,
-            detail="Project not found."
+            detail="Project not found.",
         )
 
     return {
@@ -248,14 +302,14 @@ def projects_update(
     project = storage.update_project(
         project_id,
         payload.title,
-        payload.analysis.model_dump()
+        payload.analysis.model_dump(),
     )
 
     if not project:
 
         raise HTTPException(
             status_code=404,
-            detail="Project not found."
+            detail="Project not found.",
         )
 
     return {
@@ -270,7 +324,7 @@ def project_versions(project_id: int):
 
         raise HTTPException(
             status_code=404,
-            detail="Project not found."
+            detail="Project not found.",
         )
 
     return {
@@ -285,7 +339,7 @@ def projects_delete(project_id: int):
 
         raise HTTPException(
             status_code=404,
-            detail="Project not found."
+            detail="Project not found.",
         )
 
     return {
