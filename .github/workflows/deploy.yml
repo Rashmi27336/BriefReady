@@ -1,4 +1,5 @@
-﻿name: Deploy BriefReady to GitHub Pages
+﻿
+name: Deploy BriefReady to GitHub Pages
 
 on:
   push:
@@ -37,8 +38,11 @@ jobs:
         run: npm ci
         working-directory: frontend
 
-      	VITE_API_BASE_URL
-Value	https://briefready-backend-oudk.onrender.com
+      - name: Build React application
+        run: npm run build
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
 
       - name: Upload production files
         uses: actions/upload-pages-artifact@v4
