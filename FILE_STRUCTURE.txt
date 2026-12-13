@@ -1,0 +1,29 @@
+BuildReady/
+|-- README.md
+|-- FILE_STRUCTURE.txt
+|-- .gitignore
+|-- backend/
+|   |-- .env.example
+|   |-- .gitignore
+|   |-- requirements.txt
+|   |-- app/
+|   |   |-- __init__.py
+|   |   |-- main.py
+|   |   |-- schemas.py
+|   |   |-- analyzer.py
+|   |   `-- storage.py
+|   `-- tests/
+|       `-- test_demo.py
+|-- frontend/
+|   |-- .env.example
+|   |-- package.json
+|   |-- vite.config.js
+|   |-- index.html
+|   `-- src/
+|       |-- main.jsx
+|       |-- App.jsx
+|       `-- styles.css
+`-- scripts/
+    |-- start-all-windows.bat
+    |-- start-backend-windows.bat
+    `-- start-frontend-windows.bat
