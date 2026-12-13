@@ -1,23 +1,15 @@
-node_modules/
-frontend/dist/
-backend/.venv/
-backend/.env
-backend/data/
-__pycache__/
-*.py[cod]
-.DS_Store
-@'
-
 # Environment variables and secrets
 .env
 .env.*
 !.env.example
+backend/.env
 
 # Python
 .venv/
 **/.venv/
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
 
 # Node
 node_modules/
@@ -25,7 +17,8 @@ node_modules/
 dist/
 **/dist/
 
-# Database files
+# Database
+backend/data/
 *.db
 *.sqlite3
 
@@ -33,4 +26,3 @@ dist/
 .vscode/
 .DS_Store
 Thumbs.db
-'@ | Add-Content .gitignore
