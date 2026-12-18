@@ -1,7 +1,8 @@
+
 def calculate_readiness(analysis):
     requirements = analysis.get("requirements", [])
-    missing = analysis.get("missing_decisions", [])
-    vague = analysis.get("vague_terms", [])
+    missing_decisions = analysis.get("missing_decisions", [])
+    vague_terms = analysis.get("vague_terms", [])
 
     confirmed = sum(
         1 for item in requirements
@@ -13,25 +14,35 @@ def calculate_readiness(analysis):
         if item.get("status") == "unclear"
     )
 
-    total = confirmed + unclear + len(missing)
+    missing_requirements = sum(
+        1 for item in requirements
+        if item.get("status") == "missing"
+    )
+
+    missing = len(missing_decisions) + missing_requirements
+    vague_count = len(vague_terms)
+
+    total = confirmed + unclear + missing
 
     if total == 0:
         score = 0
     else:
-        score = round((confirmed / total) * 100)
+        score = round(
+            (confirmed / total) * 100
+            - min(15, vague_count * 2)
+        )
 
-    if missing:
-        score = min(score, 95)
+    score = max(0, min(100, score))
 
     if score >= 80:
-        level = "Ready"
-        message = "The project has a strong foundation."
-    elif score >= 50:
+        level = "Ready for review"
+        message = "Most requirements are clear. Review remaining details."
+    elif score >= 55:
         level = "Needs clarification"
-        message = "Some important details remain unresolved."
+        message = "Some important project details need clarification."
     else:
-        level = "Not ready"
-        message = "Clarify important requirements before starting."
+        level = "Not ready to estimate"
+        message = "Clarify the missing requirements before starting."
 
     return {
         "score": score,
@@ -39,6 +50,6 @@ def calculate_readiness(analysis):
         "message": message,
         "confirmed_count": confirmed,
         "unclear_count": unclear,
-        "missing_count": len(missing),
-        "vague_count": len(vague)
+        "missing_count": missing,
+        "vague_count": vague_count
     }

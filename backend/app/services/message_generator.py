@@ -1,15 +1,7 @@
-def generate_client_message(analysis):
+
+def generate_client_message(analysis, tone="professional"):
 
     questions = analysis.get("client_questions", [])
-
-    if not questions:
-        return (
-            "Hello,\n\n"
-            "Thank you for sharing the project requirements. "
-            "We will review the brief and contact you if any "
-            "additional clarification is required.\n\n"
-            "Thank you."
-        )
 
     priority_order = {
         "critical": 0,
@@ -17,7 +9,7 @@ def generate_client_message(analysis):
         "optional": 2
     }
 
-    sorted_questions = sorted(
+    questions = sorted(
         questions,
         key=lambda item: priority_order.get(
             item.get("priority", "optional"),
@@ -25,25 +17,73 @@ def generate_client_message(analysis):
         )
     )
 
+    tone = str(tone).lower().strip()
+
+    if tone == "friendly":
+        greeting = "Hi!"
+        introduction = (
+            "Thanks for sharing your project idea. "
+            "I have a few questions before we get started:"
+        )
+        closing = "Thanks! Looking forward to your response."
+
+    elif tone == "formal":
+        greeting = "Dear Client,"
+        introduction = (
+            "Thank you for providing your project requirements. "
+            "Kindly clarify the following points:"
+        )
+        closing = (
+            "Your clarification will help us prepare "
+            "an accurate project scope.\n\nKind regards,"
+        )
+
+    else:
+        greeting = "Hello,"
+        introduction = (
+            "Thank you for sharing your project requirements. "
+            "Before proceeding, could you please clarify "
+            "the following points?"
+        )
+        closing = (
+            "Your answers will help us prepare an accurate "
+            "project brief and avoid misunderstandings.\n\n"
+            "Thank you!"
+        )
+
     lines = [
-        "Hello,",
+        greeting,
         "",
-        "Thank you for sharing your project requirements.",
-        "Before we proceed, could you please clarify the following points?",
+        introduction,
         ""
     ]
 
-    for index, item in enumerate(sorted_questions, start=1):
+    valid_questions = []
+
+    for item in questions:
+        if isinstance(item, str):
+            question = item.strip()
+        elif isinstance(item, dict):
+            question = str(
+                item.get("question", "")
+            ).strip()
+        else:
+            question = ""
+
+        if question:
+            valid_questions.append(question)
+
+    if valid_questions:
+        for index, question in enumerate(
+            valid_questions, start=1
+        ):
+            lines.append(f"{index}. {question}")
+    else:
         lines.append(
-            f"{index}. {item.get('question', '')}"
+            "Please review the prepared project brief "
+            "and confirm that it matches your expectations."
         )
 
-    lines.extend([
-        "",
-        "Your answers will help us prepare an accurate project brief "
-        "and avoid misunderstandings.",
-        "",
-        "Thank you!"
-    ])
+    lines.extend(["", closing])
 
     return "\n".join(lines)
